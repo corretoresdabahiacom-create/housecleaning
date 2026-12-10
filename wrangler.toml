@@ -43,7 +43,7 @@ APP_ENV = "development"
 
 [env.staging]
 name = "house-cleaning-management-staging"
-vars = { APP_ENV = "staging", FIREBASE_PROJECT_ID = "housecleaning-b528b", FIREBASE_API_KEY = "AIzaSyDuOcqoCiYiUIDUwHkY0oNNt9IBjIUXqog", FIREBASE_AUTH_DOMAIN = "housecleaning-b528b.firebaseapp.com" }
+vars = { APP_ENV = "staging", FIREBASE_PROJECT_ID = "housecleaning-b528b", FIREBASE_API_KEY = "AIzaSyDuOcqoCiYiUIDUwHkY0oNNt9IBjIUXqog", FIREBASE_AUTH_DOMAIN = "housecleaning-b528b.firebaseapp.com", VAPID_PUBLIC_KEY = "BLUYBWX5IvFD6WAH6j9DE1VK97MpHmG63Z3GNJy44qrMqt_W8Xb8LxVXBE9oiZcqAu2PuryE4UzQ9C1liOaStHY", VAPID_SUBJECT = "https://house-cleaning-management-staging.pintolimadistribuidora.workers.dev" }
 # Free file storage (photos, attachments, receipts) on Workers KV — used automatically while R2 is not enabled.
 [[env.staging.kv_namespaces]]
 binding = "FILES_KV"
