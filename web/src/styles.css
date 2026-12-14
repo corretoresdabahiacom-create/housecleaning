@@ -188,3 +188,22 @@ td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .auth-card.center{text-align:center}.logo.big{width:64px;height:64px;font-size:2rem;margin:0 auto 1rem;display:grid;place-items:center}
 .linkbox{display:flex;gap:.5rem}.linkbox input{flex:1;min-width:0;font-family:ui-monospace,monospace;font-size:.8rem}
 .plan-row{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.55rem 0;border-bottom:1px solid #eef0f4;flex-wrap:wrap}
+/* Legal pages, company footer, consent and billing transparency */
+.legal-footer{margin-top:28px;padding:14px 0;border-top:1px solid #e3e7ee;color:var(--muted);font-size:.82rem;line-height:1.5;text-align:center}
+.legal-footer p{margin:2px 0}
+.auth .legal-footer{border-top:0;color:#5b6478;max-width:560px}
+.legal-page{min-height:100vh;background:var(--bg)}
+.legal-top{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:var(--navy);color:#fff}
+.legal-top .brand{color:#fff;text-decoration:none}
+.legal-body{max-width:780px;margin:0 auto;padding:20px 18px;line-height:1.6}
+.legal-body h2{font-size:1.05rem;margin:22px 0 6px;color:var(--navy)}
+.legal-nav{font-size:.9rem;margin-bottom:8px}
+.data-notice{background:#f4f7fb;border:1px solid #dfe6f0;border-radius:10px;padding:10px 12px;margin:10px 0}
+.data-notice p{margin:4px 0 0}
+.field.consent{margin:8px 0 4px;gap:8px;align-items:flex-start}
+.field.consent input{margin-top:3px}
+.renewal{color:var(--navy);margin-top:2px}
+.billing-info{margin-top:12px;padding-top:10px;border-top:1px solid #eef0f4}
+.billing-info p{margin:4px 0}
+@media print{.legal-footer{display:none}}
+.warn-text{color:#9a5b00}

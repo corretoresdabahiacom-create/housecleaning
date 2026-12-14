@@ -2,6 +2,7 @@
 // Google (or sets a password) and lands in the company with exactly that role. Tokens are random, stored only as SHA-256,
 // single-use, expire in 7 days and are shown once (at creation) to the inviter.
 import { Env, HttpError, Router, json, nowIso, uid, validate } from '../lib/core';
+import { TERMS_DOCUMENT, TERMS_VERSION } from '../lib/legal';
 import {
   audit, hashPassword, passwordPolicy, randomToken, rateLimit, requirePerm, sha256, securityEvent, verifyPassword,
 } from '../lib/security';
@@ -85,6 +86,8 @@ export function invitationRoutes(r: Router) {
     await rateLimit(c.env, `invite_accept:${ip(c.req)}`, 20, 900);
     const b = await c.body();
     const { inv, co } = await loadInvite(c.env, b?.token);
+    // Invited people also use the Service, so they accept the Terms and Privacy Policy too.
+    if (b?.accept_terms !== true) throw new HttpError(422, 'validation_error', { accept_terms: 'required' });
     let u = await c.env.DB.prepare('SELECT * FROM users WHERE email=? AND deleted_at IS NULL').bind(inv.email).first<any>();
     const now = nowIso();
     if (b.google_id_token) {
@@ -123,6 +126,7 @@ export function invitationRoutes(r: Router) {
     if (!dup) {
       await c.env.DB.prepare('INSERT INTO company_members (id,company_id,user_id,role,helper_id,created_at) VALUES (?,?,?,?,?,?)').bind(uid(), inv.company_id, u.id, inv.role, inv.helper_id, now).run();
     }
+    await c.env.DB.prepare('INSERT INTO consent_records (id,user_id,document,version,accepted_at) VALUES (?,?,?,?,?)').bind(uid(), u.id, TERMS_DOCUMENT, TERMS_VERSION, now).run();
     await audit(c.env, { userId: u.id, companyId: inv.company_id } as any, 'accept', 'invitation', inv.id.slice(0, 12), { role: inv.role });
     const full = await c.env.DB.prepare('SELECT * FROM users WHERE id=?').bind(u.id).first<any>();
     return finishLogin(c, full, inv.company_id);

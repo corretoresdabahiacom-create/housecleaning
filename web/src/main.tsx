@@ -12,6 +12,7 @@ import { FinanceOverview, Receivables, Payables, HelperPayments, DrePage, CashFl
 import { Dashboard, Messages, Reports, Settings, AdminPage } from './pages/misc';
 import { MyDay, PaidPage } from './pages/mobile';
 import { registerServiceWorker } from './push';
+import { LEGAL_PATHS, LegalFooter, LegalPage } from './pages/legal';
 
 function useHash() {
   const [h, setH] = useState(() => location.hash.slice(1) || '/');
@@ -97,6 +98,7 @@ function Shell({ me }: { me: any }) {
       <main id="main" className="main">
         {!me.user.email_verified_at && <div className="banner">{t('Please verify your email address.')} <button className="link" onClick={() => post('/api/auth/resend-verification').then(() => alert(t('Verification email requested.')))}>{t('Resend')}</button></div>}
         {page}
+        <LegalFooter />
       </main>
     </div>
   );
@@ -111,10 +113,11 @@ function App() {
   try { stored = (localStorage.getItem('hcm_lang') as Lang) || (navigator.language.startsWith('pt') ? 'pt' : navigator.language.startsWith('es') ? 'es' : 'en'); } catch {}
   if (me === undefined) return null;
   const publicPaid = hash.split('?')[0] === '/paid';
+  const legalDoc = LEGAL_PATHS[hash.split('?')[0]];   // public legal pages, reachable signed in or not
   return (
     <I18nProvider initial={me?.user?.language || stored} key={me?.user?.id || 'anon'}>
       <SessionCtx.Provider value={{ me, refresh }}>
-        {publicPaid ? <PaidPage /> : me ? <Shell me={me} /> : <AuthScreen onDone={refresh} />}
+        {legalDoc ? <LegalPage doc={legalDoc} signedIn={!!me} /> : publicPaid ? <PaidPage /> : me ? <Shell me={me} /> : <AuthScreen onDone={refresh} />}
         <Toaster />
       </SessionCtx.Provider>
     </I18nProvider>

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api, fmtMoney, get, post, put, waUrl } from '../api';
 import { InvitesCard, BillingCard, PaymentsCard } from './connect';
+import { LegalLinks } from './legal';
 import { PushCard } from './mobile';
 import { Badge, Card, Empty, ExportButtons, Form, Loading, Modal, Page, Period, PeriodPicker, Stat, Table, canUi, periodFor, toast, useErr, useLoad, useMe, useT } from '../ui';
 
@@ -256,7 +257,7 @@ export function Settings() {
       {canUi(me, 'manage') && <PaymentsCard />}
       {canUi(me, 'manage') && <AuditCard />}
       {me.role === 'owner' && <Card title={t('Danger zone')}><button className="btn danger" onClick={() => setDel(true)}>{t('Delete company account')}</button></Card>}
-      <Card title={t('Legal')}><p className="small muted">{t('This application is a management tool. It is not a payroll provider, staffing agency, employer of record, or legal/tax compliance service. Financial reports should be reviewed by a qualified US accountant or CPA.')}</p></Card>
+      <Card title={t('Legal')}><p className="small muted">{t('This application is a management tool. It is not a payroll provider, staffing agency, employer of record, or legal/tax compliance service. Financial reports should be reviewed by a qualified US accountant or CPA.')}</p><p className="small"><LegalLinks /></p></Card>
       {adding && <Modal title={t('Add user')} onClose={() => setAdding(false)}><Form fields={[
         { name: 'full_name', label: 'Full name', required: true }, { name: 'email', label: 'Email', type: 'email', required: true },
         { name: 'role', label: 'Role', type: 'select', required: true, options: ['admin', 'manager', 'scheduler', 'finance', 'helper'].map((r) => ({ value: r, label: 'role_' + r })) },
@@ -264,6 +265,7 @@ export function Settings() {
         { name: 'temporary_password', label: 'Temporary password', type: 'password', required: true, help: 'Share it securely; the user should change it via “Forgot password”.' },
       ]} initial={{ role: 'scheduler' }} onCancel={() => setAdding(false)} onSubmit={async (v) => { await post('/api/members', v); toast(t('Saved')); setAdding(false); members.reload(); }} /></Modal>}
       {del && <Modal title={t('Delete company account')} onClose={() => setDel(false)}><p>{t('This deactivates the company immediately and schedules data deletion according to the retention policy.')}</p>
+        <p className="small warn-text">{t('Deleting the company does not cancel your plan subscription. Cancel it first in Plan & billing.')}</p>
         <Form fields={[{ name: 'password', label: 'Confirm your password', type: 'password', required: true }]} submitLabel="Delete company account" onCancel={() => setDel(false)} onSubmit={async (v) => { await post('/api/company/delete', v); location.reload(); }} /></Modal>}
     </Page>
   );

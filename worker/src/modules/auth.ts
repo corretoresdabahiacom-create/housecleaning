@@ -1,4 +1,5 @@
 import { Ctx, Env, HttpError, Router, json, nowIso, uid, validate } from '../lib/core';
+import { TERMS_DOCUMENT, TERMS_VERSION } from '../lib/legal';
 import {
   audit, base32Encode, checkTurnstile, createSession, decrypt, encrypt, hashPassword, verifyTotp, passwordPolicy, randomToken, rateLimit, requirePerm, securityEvent,
   sessionCookie, sha256, verifyPassword, PBKDF2_ITERATIONS,
@@ -47,7 +48,7 @@ export function authRoutes(r: Router) {
       c.env.DB.prepare('INSERT INTO companies (id,name,country,state,city,phone,timezone,trial_ends_at,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
         .bind(companyId, v.company_name, (v.country || 'US').toUpperCase(), v.state, v.city, v.phone ?? null, v.timezone || 'America/New_York', new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), now),
       c.env.DB.prepare('INSERT INTO company_members (id,company_id,user_id,role,created_at) VALUES (?,?,?,?,?)').bind(uid(), companyId, userId, 'owner', now),
-      c.env.DB.prepare('INSERT INTO consent_records (id,user_id,document,version,accepted_at) VALUES (?,?,?,?,?)').bind(uid(), userId, 'terms_privacy', '2026-11', now),
+      c.env.DB.prepare('INSERT INTO consent_records (id,user_id,document,version,accepted_at) VALUES (?,?,?,?,?)').bind(uid(), userId, TERMS_DOCUMENT, TERMS_VERSION, now),
     ]);
     await seedCompanyDefaults(c.env, companyId);
     if (google) await c.env.DB.prepare('UPDATE users SET google_uid=?, email_verified_at=? WHERE id=?').bind(google.uid, now, userId).run();
@@ -160,6 +161,7 @@ export function authRoutes(r: Router) {
 
   r.get('/api/auth/config', async (c) => json({
     turnstile_site_key: c.env.TURNSTILE_SITE_KEY || null,
+    terms_version: TERMS_VERSION,
     firebase: c.env.FIREBASE_PROJECT_ID && c.env.FIREBASE_API_KEY ? { apiKey: c.env.FIREBASE_API_KEY, authDomain: c.env.FIREBASE_AUTH_DOMAIN || `${c.env.FIREBASE_PROJECT_ID}.firebaseapp.com`, projectId: c.env.FIREBASE_PROJECT_ID } : null,
   }), false);
 
