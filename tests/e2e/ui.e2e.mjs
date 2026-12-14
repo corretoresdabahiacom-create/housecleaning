@@ -47,7 +47,7 @@ test('register → customer → residence → helper → schedule → complete �
   await field(page, 'Password').fill(PW);
   await field(page, 'State').selectOption('GA');
   await field(page, 'City').fill('Atlanta');
-  await page.getByLabel('I accept the Terms of Service and Privacy Policy').check();
+  await page.getByLabel(/I have read and accept the/).check();
   await page.getByRole('button', { name: 'Create account' }).click();
   await page.getByRole('heading', { name: 'Dashboard' }).waitFor();
 

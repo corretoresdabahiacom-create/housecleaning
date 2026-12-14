@@ -125,8 +125,8 @@ describe('Invitations by link', () => {
     expect(pre.data).toMatchObject({ company_name: 'Invite Co', role: 'scheduler', email: 'sched@example.com', existing_account: false });
 
     const guest = new Client(env);
-    expect((await guest.post('/api/invitations/accept', { token, password: 'short' })).status).toBe(422);        // password policy applies
-    const acc = await guest.post('/api/invitations/accept', { token, password: 'Welcome2Team!x' });
+    expect((await guest.post('/api/invitations/accept', { token, password: 'short' , accept_terms: true })).status).toBe(422);        // password policy applies
+    const acc = await guest.post('/api/invitations/accept', { token, password: 'Welcome2Team!x' , accept_terms: true });
     expect(acc.status).toBe(200);
     const me = (await guest.get('/api/auth/me')).data;
     expect(me.role).toBe('scheduler'); expect(me.company.name).toBe('Invite Co'); expect(me.user.email_verified_at).toBeTruthy();
@@ -134,7 +134,7 @@ describe('Invitations by link', () => {
     expect((await guest.post('/api/invitations', { email: 'x@example.com', full_name: 'X', role: 'scheduler' })).status).toBe(403);   // cannot invite others
 
     // single use
-    expect((await new Client(env).post('/api/invitations/accept', { token, password: 'Welcome2Team!x' })).status).toBe(400);
+    expect((await new Client(env).post('/api/invitations/accept', { token, password: 'Welcome2Team!x' , accept_terms: true })).status).toBe(400);
     expect((await new Client(env).post('/api/invitations/preview', { token })).status).toBe(400);
     // already a member → cannot invite again
     expect((await owner.post('/api/invitations', { email: 'sched@example.com', full_name: 'Sam', role: 'finance' })).status).toBe(409);
@@ -147,7 +147,7 @@ describe('Invitations by link', () => {
     // only the owner can create admins
     const adminInv = await owner.post('/api/invitations', { email: 'admin@example.com', full_name: 'Ad Min', role: 'admin' });
     const adm = new Client(env);
-    await adm.post('/api/invitations/accept', { token: tokenOf(adminInv.data.link), password: 'Welcome2Team!x' });
+    await adm.post('/api/invitations/accept', { token: tokenOf(adminInv.data.link), password: 'Welcome2Team!x' , accept_terms: true });
     expect((await adm.post('/api/invitations', { email: 'a2@example.com', full_name: 'A2', role: 'admin' })).status).toBe(403);
     expect((await adm.post('/api/invitations', { email: 'f@example.com', full_name: 'Fin', role: 'finance' })).status).toBe(201);
     // helper role requires a real helper of THIS company
@@ -158,16 +158,16 @@ describe('Invitations by link', () => {
     const inv = await owner.post('/api/invitations', { email: 'rev@example.com', full_name: 'Rev', role: 'manager' });
     expect((await other.del(`/api/invitations/${inv.data.id}`)).status).toBe(404);
     expect((await owner.del(`/api/invitations/${inv.data.id}`)).status).toBe(200);
-    expect((await new Client(env).post('/api/invitations/accept', { token: tokenOf(inv.data.link), password: 'Welcome2Team!x' })).status).toBe(400);
+    expect((await new Client(env).post('/api/invitations/accept', { token: tokenOf(inv.data.link), password: 'Welcome2Team!x' , accept_terms: true })).status).toBe(400);
     // expired
     const inv2 = await owner.post('/api/invitations', { email: 'old@example.com', full_name: 'Old', role: 'manager' });
     env.DB.raw.prepare("UPDATE invitations SET expires_at='2020-01-01T00:00:00.000Z' WHERE email='old@example.com'").run();
-    expect((await new Client(env).post('/api/invitations/accept', { token: tokenOf(inv2.data.link), password: 'Welcome2Team!x' })).status).toBe(400);
+    expect((await new Client(env).post('/api/invitations/accept', { token: tokenOf(inv2.data.link), password: 'Welcome2Team!x' , accept_terms: true })).status).toBe(400);
     // re-inviting replaces the previous pending invitation
     const a = await owner.post('/api/invitations', { email: 'again@example.com', full_name: 'Again', role: 'manager' });
     const b = await owner.post('/api/invitations', { email: 'again@example.com', full_name: 'Again', role: 'finance' });
-    expect((await new Client(env).post('/api/invitations/accept', { token: tokenOf(a.data.link), password: 'Welcome2Team!x' })).status).toBe(400);
-    expect((await new Client(env).post('/api/invitations/accept', { token: tokenOf(b.data.link), password: 'Welcome2Team!x' })).status).toBe(200);
+    expect((await new Client(env).post('/api/invitations/accept', { token: tokenOf(a.data.link), password: 'Welcome2Team!x' , accept_terms: true })).status).toBe(400);
+    expect((await new Client(env).post('/api/invitations/accept', { token: tokenOf(b.data.link), password: 'Welcome2Team!x' , accept_terms: true })).status).toBe(200);
     // plan limit
     env.DB.raw.prepare("INSERT INTO subscription_plans (id,name,price_cents,max_users,created_at) VALUES ('p1','Tiny',1000,1,'2026-01-01')").run();
     env.DB.raw.prepare("UPDATE companies SET plan_id='p1' WHERE name='Rules Co'").run();
@@ -180,11 +180,11 @@ describe('Invitations by link', () => {
     const { client: owner } = await registerCompany(env, 'Google Invite Co');
     const inv = await owner.post('/api/invitations', { email: 'maria@gmail.com', full_name: 'Maria', role: 'finance' });
     const token = tokenOf(inv.data.link);
-    const wrong = await new Client(env).post('/api/invitations/accept', { token, google_id_token: await googleToken('someone.else@gmail.com') });
+    const wrong = await new Client(env).post('/api/invitations/accept', { token, google_id_token: await googleToken('someone.else@gmail.com') , accept_terms: true });
     expect(wrong.status).toBe(422);
     expect((await new Client(env).post('/api/invitations/preview', { token })).status).toBe(200);   // still valid after a failed attempt
     const g = new Client(env);
-    expect((await g.post('/api/invitations/accept', { token, google_id_token: await googleToken('maria@gmail.com') })).status).toBe(200);
+    expect((await g.post('/api/invitations/accept', { token, google_id_token: await googleToken('maria@gmail.com') , accept_terms: true })).status).toBe(200);
     expect((await g.get('/api/auth/me')).data.role).toBe('finance');
     // Later, Google sign-in finds her by uid.
     expect((await new Client(env).post('/api/auth/google', { id_token: await googleToken('maria@gmail.com') })).status).toBe(200);
@@ -195,9 +195,9 @@ describe('Invitations by link', () => {
     const inv2 = await o2.post('/api/invitations', { email, full_name: 'Owner One', role: 'manager' });
     const t2 = tokenOf(inv2.data.link);
     expect((await new Client(env).post('/api/invitations/preview', { token: t2 })).data.existing_account).toBe(true);
-    expect((await new Client(env).post('/api/invitations/accept', { token: t2, password: 'wrong-password-1' })).status).toBe(401);
+    expect((await new Client(env).post('/api/invitations/accept', { token: t2, password: 'wrong-password-1' , accept_terms: true })).status).toBe(401);
     const ok1 = new Client(env);
-    expect((await ok1.post('/api/invitations/accept', { token: t2, password: 'Sup3rSecret!pw' })).status).toBe(200);
+    expect((await ok1.post('/api/invitations/accept', { token: t2, password: 'Sup3rSecret!pw' , accept_terms: true })).status).toBe(200);
     expect((await ok1.get('/api/auth/me')).data.company.name).toBe('Second Co');   // lands in the invited company
   });
 });
@@ -209,7 +209,7 @@ async function helperSetup(env = makeEnv()) {
   const invite = async (helperId: string, email: string) => {
     const inv = await owner.post('/api/invitations', { email, full_name: 'Helper', role: 'helper', helper_id: helperId });
     const c = new Client(env);
-    expect((await c.post('/api/invitations/accept', { token: tokenOf(inv.data.link), password: 'Welcome2Team!x' })).status).toBe(200);
+    expect((await c.post('/api/invitations/accept', { token: tokenOf(inv.data.link), password: 'Welcome2Team!x' , accept_terms: true })).status).toBe(200);
     return c;
   };
   const maria = await invite(j.mariaId, 'maria@example.com');
@@ -386,7 +386,7 @@ describe('Stripe', () => {
     const { owner } = await helperSetup(env);
     const sched = new Client(env);
     const inv = await owner.post('/api/invitations', { email: 's@example.com', full_name: 'S', role: 'scheduler' });
-    await sched.post('/api/invitations/accept', { token: tokenOf(inv.data.link), password: 'Welcome2Team!x' });
+    await sched.post('/api/invitations/accept', { token: tokenOf(inv.data.link), password: 'Welcome2Team!x' , accept_terms: true });
     env.DB.raw.prepare("INSERT INTO subscription_plans (id,name,price_cents,max_users,created_at) VALUES ('pro','Pro',4900,10,'2026-01-01')").run();
 
     const calls = stubFetch((c) => c.url.endsWith('/products') ? ok({ id: 'prod_1' }) : c.url.endsWith('/prices') ? ok({ id: 'price_1' }) : ok({ id: 'cs_1', url: 'https://checkout.stripe.com/c/pay/cs_1' }));

@@ -92,7 +92,7 @@ export type FieldDef = {
   name: string; label: string; type?: 'text' | 'email' | 'tel' | 'number' | 'money' | 'date' | 'time' | 'select' | 'textarea' | 'checkbox' | 'password' | 'search';
   options?: { value: string; label: string }[]; endpoint?: string; itemLabel?: (x: any) => string; required?: boolean; full?: boolean; placeholder?: string; help?: string;
 };
-export function Form({ fields, initial = {}, onSubmit, submitLabel, onCancel }: { fields: FieldDef[]; initial?: Record<string, any>; onSubmit: (v: Record<string, any>) => Promise<void> | void; submitLabel?: string; onCancel?: () => void }) {
+export function Form({ fields, initial = {}, onSubmit, submitLabel, onCancel, extra }: { fields: FieldDef[]; initial?: Record<string, any>; onSubmit: (v: Record<string, any>) => Promise<void> | void; submitLabel?: string; onCancel?: () => void; extra?: React.ReactNode }) {
   const { t } = useT();
   const [v, setV] = useState<Record<string, any>>(initial);
   const [busy, setBusy] = useState(false);
@@ -135,6 +135,7 @@ export function Form({ fields, initial = {}, onSubmit, submitLabel, onCancel }: 
           </label>
         ))}
       </div>
+      {extra}
       <div className="row end">
         {onCancel && <button type="button" className="btn ghost" onClick={onCancel}>{t('Cancel')}</button>}
         <button className="btn primary" disabled={busy}>{busy ? t('Saving…') : t(submitLabel || 'Save')}</button>

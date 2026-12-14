@@ -60,6 +60,10 @@ const EN_CODES: Record<string, string> = {
   dre_direct_cost: 'Direct costs', dre_operating_expense: 'Operating expenses', dre_financial: 'Financial result', dre_tax_deduction: 'Revenue deductions (taxes)',
   google_account_not_registered: 'No account for this Google email yet.', google_account_mismatch: 'This account is linked to a different Google account.', invalid_google_token: 'Google sign-in could not be verified.',
   google_email_not_verified: 'Your Google email is not verified.', google_login_not_configured: 'Google sign-in is not configured.', google_keys_unavailable: 'Google sign-in is temporarily unavailable.', google_email_mismatch: 'must match your Google email',
+  // Legal and billing transparency
+  renews_monthly: 'Renews automatically every month at {price} until you cancel.',
+  cancel_explained: 'Cancel subscription opens Stripe’s secure billing page. After canceling there are no more charges, and the plan stays active until the end of the period already paid.',
+  refund_explained: 'Full refund of your first charge if you ask within {days} days; billing mistakes are always refunded. To ask, write to',
   internal_error: 'Unexpected error.', range_too_large: 'Date range too large.', nothing_to_update: 'Nothing to update.', two_required: 'select exactly two days', before_start: 'before start date',
 };
 
@@ -420,6 +424,27 @@ const T: Row[] = [
   ['paid', 'pago', 'pagado'],
   ['expired', 'expirado', 'expirado'],
   ['You were invited to join {company} as {role}.', 'Você foi convidado para entrar em {company} como {role}.', 'Fue invitado a unirse a {company} como {role}.'],
+  // Legal pages, consent and billing transparency
+  ['Renews automatically every month at {price} until you cancel.', 'Renova automaticamente todo mês por {price} até você cancelar.', 'Se renueva automáticamente cada mes por {price} hasta que la cancele.'],
+  ['Cancel subscription opens Stripe’s secure billing page. After canceling there are no more charges, and the plan stays active until the end of the period already paid.', '“Cancelar assinatura” abre a página segura de cobrança da Stripe. Depois de cancelar não há novas cobranças, e o plano continua ativo até o fim do período já pago.', '“Cancelar suscripción” abre la página segura de facturación de Stripe. Después de cancelar no hay más cargos, y el plan sigue activo hasta el final del período ya pagado.'],
+  ['Full refund of your first charge if you ask within {days} days; billing mistakes are always refunded. To ask, write to', 'Reembolso integral da primeira cobrança se você pedir em até {days} dias; erros de cobrança são sempre devolvidos. Para pedir, escreva para', 'Reembolso completo del primer cargo si lo pide dentro de {days} días; los errores de cobro siempre se devuelven. Para pedirlo, escriba a'],
+  ['Cancel anytime', 'Cancele quando quiser', 'Cancele cuando quiera'],
+  ['Cancel subscription', 'Cancelar assinatura', 'Cancelar suscripción'],
+  ['Your free trial does not charge anything. You are only charged if you choose a plan and subscribe.', 'O teste grátis não cobra nada. Você só é cobrado se escolher um plano e assinar.', 'La prueba gratuita no cobra nada. Solo se le cobra si elige un plan y se suscribe.'],
+  ['Terms of Service', 'Termos de Serviço', 'Términos de Servicio'],
+  ['Privacy Policy', 'Política de Privacidade', 'Política de Privacidad'],
+  ['Cookie Policy', 'Política de Cookies', 'Política de Cookies'],
+  ['Cancellation and refunds', 'Cancelamento e reembolso', 'Cancelación y reembolsos'],
+  ['Legal documents', 'Documentos legais', 'Documentos legales'],
+  ['Draft under legal review.', 'Rascunho em revisão jurídica.', 'Borrador en revisión legal.'],
+  ['Effective date', 'Data de vigência', 'Fecha de vigencia'],
+  ['Back to the app', 'Voltar ao app', 'Volver a la app'],
+  ['What we collect and why', 'O que coletamos e por quê', 'Qué recogemos y por qué'],
+  ['We collect your name, email, company name, state, city and, if you add it, a business phone, to create and secure your account, send service emails, and bill your plan. Card data stays with Stripe. We do not sell your data or use advertising or analytics trackers.', 'Coletamos seu nome, e-mail, nome da empresa, estado, cidade e, se você informar, um telefone comercial, para criar e proteger sua conta, enviar e-mails do serviço e cobrar seu plano. Os dados do cartão ficam com a Stripe. Não vendemos seus dados nem usamos rastreadores de anúncios ou de análise.', 'Recogemos su nombre, correo, nombre de la empresa, estado, ciudad y, si lo agrega, un teléfono comercial, para crear y proteger su cuenta, enviar correos del servicio y cobrar su plan. Los datos de la tarjeta quedan en Stripe. No vendemos sus datos ni usamos rastreadores publicitarios o de analítica.'],
+  ['I have read and accept the', 'Li e aceito os', 'He leído y acepto los'],
+  ['and the', 'e a', 'y la'],
+  ['Accept the Terms of Service and Privacy Policy to continue.', 'Aceite os Termos de Serviço e a Política de Privacidade para continuar.', 'Acepte los Términos de Servicio y la Política de Privacidad para continuar.'],
+  ['Deleting the company does not cancel your plan subscription. Cancel it first in Plan & billing.', 'Excluir a empresa não cancela a assinatura do plano. Cancele antes em Plano e cobrança.', 'Eliminar la empresa no cancela la suscripción del plan. Cancélela antes en Plan y facturación.'],
 ];
 
 const pt: Record<string, string> = {}, es: Record<string, string> = {};

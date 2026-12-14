@@ -19,6 +19,18 @@
 | 12 Staging deployed | https://house-cleaning-management-staging.pintolimadistribuidora.workers.dev (2026-11-04). D1 migrated, ENCRYPTION_KEY secret set, cron and Durable Object active. R2 pending activation in the dashboard (photos/attachments disabled until then). |
 | 10 Staging | Prepared (`wrangler.toml` staging env, [DEPLOYMENT.md](DEPLOYMENT.md)); **not deployed** — needs your Cloudflare login |
 
+## Compliance checklist (2026-12-14)
+
+| Item | Where |
+|---|---|
+| Privacy, Terms, Cookies, Cancellation and refunds pages (EN/PT/ES, drafts for attorney review) | `#/privacy`, `#/terms`, `#/cookies`, `#/refunds`; texts in `web/src/legal/content.ts` |
+| Company data in the footer of every screen | `web/src/legal/company.ts` (placeholders to fill in) |
+| Renewal price, visible cancellation, refund policy | Settings → Plan & billing |
+| Consent checkbox linking the documents, recorded with version | Sign-up and invitation acceptance (`consent_records`) |
+| Data-collection notice | Sign-up form |
+| Analytics / pixels | None used, so no cookie banner is needed; any future tracker must load only after consent |
+| Row-level security | Not applicable (D1/SQLite); tenant isolation is enforced in the API and covered by tests |
+
 ## Implemented and tested (automated)
 
 Authentication and sessions · rate limiting · CSRF protection · company registration · roles and permission overrides · members · customers · multiple properties per customer · encrypted access instructions · search · services and negotiated prices · recurring rules (all frequencies, pauses, holidays, end dates) · idempotent generation · rule changes that preserve history · conflicts with override · cancel and reschedule · helpers, rates, attendance · completion → receivable + helper payables · duplicate prevention · receipts, refunds, idempotency, over-payment protection · installments, write-offs · expenses, recurring expenses · payables and payments · helper payment reports and batch pay · DRE accrual and cash · cash flow, opening balance, reconciliation · property profitability · overview · messaging privacy, attachments, expiry purge · CSV exports with injection protection · tenant isolation · platform admin.

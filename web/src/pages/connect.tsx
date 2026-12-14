@@ -2,6 +2,8 @@
 import React, { useState } from 'react';
 import { del, fmtMoney, get, post, put } from '../api';
 import { Card, Empty, Form, Modal, Table, toast, useErr, useLoad, useMe, useT } from '../ui';
+import { COMPANY, POLICY, isPlaceholder } from '../legal/company';
+import { LegalLinks } from './legal';
 
 const copy = async (text: string, ok: string) => { try { await navigator.clipboard.writeText(text); toast(ok); } catch { toast(text); } };
 
@@ -44,13 +46,23 @@ export function BillingCard() {
     {status === 'success' && <p className="banner">{t('Thank you! Your subscription is being activated.')}</p>}
     {!d ? null : <>
       <p className="small">{t('Current plan')}: <b>{d.plans.find((p: any) => p.id === d.plan_id)?.name || '—'}</b> · <span className={`badge b-${d.subscription_status === 'active' ? 'paid' : d.subscription_status === 'trial' ? 'pending' : 'overdue'}`}>{t('sub_' + d.subscription_status)}</span>{d.trial_ends_at && d.subscription_status === 'trial' ? ` · ${t('Trial ends')} ${d.trial_ends_at.slice(0, 10)}` : ''}</p>
+      {d.subscription_status === 'trial' && <p className="small">{t('Your free trial does not charge anything. You are only charged if you choose a plan and subscribe.')}</p>}
       {!d.billing_available ? <p className="muted small">{t('Online plan billing is not configured on this server.')}</p> : <>
         {d.plans.map((p: any) => <div key={p.id} className="plan-row">
-          <div><b>{p.name}</b><div className="muted small">{fmtMoney(p.price_cents, p.currency)} / {t('month')} · {p.max_properties ?? '∞'} {t('properties')} · {p.max_users ?? '∞'} {t('users')}</div></div>
+          <div><b>{p.name}</b><div className="muted small">{fmtMoney(p.price_cents, p.currency)} / {t('month')} · {p.max_properties ?? '∞'} {t('properties')} · {p.max_users ?? '∞'} {t('users')}</div>
+            <div className="small renewal">{t('renews_monthly', { price: fmtMoney(p.price_cents, p.currency) })}</div></div>
           {p.id === d.plan_id && d.subscription_status === 'active' ? <span className="ok-text">✓ {t('Current plan')}</span> : <button className="btn sm primary" disabled={!!busy} onClick={() => go('/api/billing/checkout', { plan_id: p.id }, p.id)}>{busy === p.id ? '…' : t('Subscribe')}</button>}
         </div>)}
-        {d.can_manage && <div className="row end"><button className="btn" disabled={!!busy} onClick={() => go('/api/billing/portal', {}, 'portal')}>{t('Manage payment method & invoices')}</button></div>}
+        {d.can_manage && <div className="row end">
+          <button className="btn" disabled={!!busy} onClick={() => go('/api/billing/portal', {}, 'portal')}>{t('Manage payment method & invoices')}</button>
+          {d.subscription_status !== 'canceled' && <button className="btn danger" disabled={!!busy} onClick={() => go('/api/billing/portal', {}, 'cancel')}>{busy === 'cancel' ? '…' : t('Cancel subscription')}</button>}
+        </div>}
       </>}
+      <div className="billing-info small">
+        <p><b>{t('Cancel anytime')}:</b> {t('cancel_explained')}</p>
+        <p><b>{t('Refunds')}:</b> {t('refund_explained', { days: POLICY.refundWindowDays })} {isPlaceholder(COMPANY.supportEmail) ? COMPANY.supportEmail : <a href={`mailto:${COMPANY.supportEmail}?subject=Refund%20request`}>{COMPANY.supportEmail}</a>}</p>
+        <p className="muted"><LegalLinks only={['refunds', 'terms']} /></p>
+      </div>
     </>}
   </Card>;
 }
